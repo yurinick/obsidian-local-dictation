@@ -4,6 +4,7 @@ import {ModelManager} from "./engine/model-manager.js";
 import {Client,loadAssets} from "./engine/client.js";
 import {Capture} from "./audio.js";
 import {Session} from "./session.js";
+import {Indicator} from "./indicator.js";
 class Recover extends Modal{
   constructor(app,text){super(app);this.text=text;}
   onOpen(){this.titleEl.setText("Распознанный текст");this.contentEl.createEl("p",{text:"Исходная заметка больше не активна или произошла ошибка. Скопируйте текст."});const t=this.contentEl.createEl("textarea");t.value=this.text;t.rows=8;t.style.width="100%";t.readOnly=true;new Setting(this.contentEl).addButton(b=>b.setButtonText("Копировать").onClick(async()=>{try{await navigator.clipboard.writeText(this.text);new Notice("Текст скопирован");}catch{t.focus();t.select();}}));}
@@ -24,6 +25,7 @@ export default class LocalDictation extends Plugin {
   async onload(){
     const data=await this.loadData();this.mode=Object.prototype.hasOwnProperty.call(LABELS,data?.mode)?data.mode:"auto";
     this.models=new ModelManager();
+    this.indicator=new Indicator(Notice,()=>this.session.stop());
     this.session=new Session({
       assets:mode=>loadAssets(this.models,mode,false),
       engine:(events,error)=>new Client(events,error),
@@ -36,12 +38,7 @@ export default class LocalDictation extends Plugin {
     this.addCommand({id:"dictate",name:"Диктовка — начать / остановить",icon:"mic",editorCallback:(editor,ctx)=>{const path=ctx.file?.path;if(path)this.session.toggle({editor,path},this.mode);}});
     this.addSettingTab(new Settings(this.app,this));
   }
-  showStatus(state,wave,sec){
-    if(state==="idle"){this.notice?.hide();this.notice=null;return;}
-    const time=String(Math.floor((sec||0)/60)).padStart(2,"0")+":"+String((sec||0)%60).padStart(2,"0");
-    const text=state==="preparing"?"Диктовка: подготовка…":state==="finalizing"?"Распознавание…": "🔴 "+time+"  "+wave;
-    if(!this.notice)this.notice=new Notice(text,0);else this.notice.setMessage(text);
-  }
+  showStatus(state,wave,sec){this.indicator.show(state,wave,sec);}
   insert(target,text){
     const active=this.app.workspace.getActiveViewOfType(MarkdownView);
     if(active?.file?.path!==target.path||active.editor!==target.editor){new Recover(this.app,text).open();return;}
@@ -51,5 +48,5 @@ export default class LocalDictation extends Plugin {
     editor.replaceRange(prefix+text+suffix,pos);
     editor.setCursor({line:pos.line,ch:pos.ch+prefix.length+text.length+suffix.length});
   }
-  onunload(){void this.session?.dispose();this.notice?.hide();this.notice=null;}
+  onunload(){void this.session?.dispose();this.indicator?.hide();}
 }

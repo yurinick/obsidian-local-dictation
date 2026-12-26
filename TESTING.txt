@@ -1,4 +1,4 @@
 Build: PASS
-Session/packaged plugin tests: PASS (7 tests)
-Actual TinyASR / TinyLID WASM tests: PASS (English, Russian, Lithuanian, RU/EN automatic, RU/EN/LT automatic, mixed utterances, silence).
-Physical Android/macOS/Ubuntu: not tested.
+Automated tests: PASS (10 tests)
+Real TinyASR / TinyLID WASM, audio at 1.5% original amplitude through updated session: PASS (RU, EN, LT).
+Physical-device behavior of 0.1.1: not verified.
