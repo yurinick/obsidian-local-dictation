@@ -1,0 +1,28 @@
+{
+  "name": "obsidian-local-dictation",
+  "version": "0.1.0",
+  "description": "Offline TinyASR dictation for Obsidian",
+  "main": "main.js",
+  "scripts": {
+    "build": "node build.mjs",
+    "test": "node --test tests/*.test.mjs",
+    "test:engine": "node tests/worker-smoke.mjs"
+  },
+  "keywords": [
+    "obsidian",
+    "speech-to-text",
+    "tinyasr",
+    "tinylid",
+    "offline",
+    "russian",
+    "lithuanian"
+  ],
+  "author": "Local Dictation contributors",
+  "license": "GPL-3.0-or-later",
+  "devDependencies": {
+    "esbuild": "^0.24.0",
+    "obsidian": "latest",
+    "@codemirror/state": "^6.0.0",
+    "@codemirror/view": "^6.0.0"
+  }
+}
